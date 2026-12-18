@@ -1,0 +1,122 @@
+# ROS 2 Jazzy 中文学习手册
+
+面向 **C++ 开发者** 的 ROS 2 Jazzy 中文学习站点：不从逐段翻译出发，而是把官方文档中散落的架构、概念与工具重新组织成“**架构设计 → 核心概念 → 知识目录拓扑索引**”三大部分。
+
+- 目标入口：[ROS 2 Jazzy Documentation](https://docs.ros.org/en/jazzy/index.html)
+- 事实来源：`ros2/ros2_documentation` 仓库 `jazzy` 分支
+- 技术栈：VitePress 1.6 + Vue 3 + 手写 SVG/CSS 图示，无后端，构建产物为纯静态站点
+- 当前阶段：**M3 完成（交付）**（M1/M2 已验收，M3 部署示例与最终验收已完成，详见 [`PLAN.md`](./PLAN.md)）
+
+## 快速开始
+
+环境要求：Node.js 18+（当前验证版本 Node 24）。
+
+```bash
+npm install        # 安装依赖
+npm run dev        # 本地开发预览（默认 http://localhost:5173）
+npm run build      # 构建静态站点到 docs/.vitepress/dist
+npm run preview    # 本地预览构建产物
+```
+
+## 站点结构
+
+```text
+docs/
+├── index.md                     # 首页（自定义落地页）
+├── architecture/                # ① 架构设计（6 篇，全部完成）
+│   ├── index.md                 #    架构总览
+│   ├── software-stack.md        #    分层软件栈
+│   ├── communication.md         #    通信架构
+│   ├── execution.md             #    执行模型
+│   ├── engineering.md           #    工程与构建架构
+│   └── security-realtime.md     #    安全、可观测性与实时性
+├── concepts/                    # ② 核心概念（23 篇正文 + 总览）
+│   ├── index.md                 #    概念总览 + 交互对比 + 可筛选索引
+│   ├── basics/                  #    基础通信 6 篇
+│   ├── runtime/                 #    运行机制 6 篇
+│   ├── tools/                   #    工具与数据 5 篇
+│   └── engineering/             #    工程与进阶 6 篇
+├── topology/                    # ③ 知识目录拓扑索引（5 篇）
+│   ├── index.md                 #    交互式知识拓扑图 + 概念索引
+│   ├── roadmap.md               #    学习路线（三条路线 × 6 个阶段）
+│   ├── official-index.md        #    官方文档全景索引（73 条）
+│   ├── glossary.md              #    中英术语速查表（67 条）
+│   └── cheatsheet.md            #    C++ 开发速查卡
+└── .vitepress/
+    ├── config.mts               # 导航 / 侧边栏 / 本地搜索 / 构建配置
+    ├── data/                    # 单一数据源：拓扑、官方索引、术语
+    │   ├── topology.ts
+    │   ├── official-index.ts
+    │   └── glossary.ts
+    └── theme/
+        ├── index.ts
+        ├── custom.css
+        └── components/          # 10 个交互组件（见下）
+```
+
+## 交互组件
+
+| 组件 | 用途 |
+| --- | --- |
+| `HomeLanding` | 首页落地页 |
+| `ArchStack` | 六层架构栈交互图（首页 / 架构总览 / 分层软件栈） |
+| `CommCompare` | Topic / Service / Action 对比卡片 |
+| `ExecPipeline` | 中间件队列 → WaitSet → Executor → 回调组 → 回调 |
+| `BuildFlow` | src → colcon → install → source → run/launch |
+| `LifecycleStates` | 生命周期节点状态机 SVG |
+| `KnowledgeGraph` | 23 概念 / 44 边交互式知识拓扑（筛选、搜索、悬停、拖拽、平移、缩放、跳转） |
+| `ConceptIndex` | 按分类/关键词筛选的概念索引 |
+| `GlossaryTable` | 中英术语搜索与字母分组 |
+| `OfficialIndex` | 官方文档映射表（搜索、优先级、阶段筛选） |
+
+## 内容约定
+
+- **C++ 优先**：示例统一使用 C++17、`rclcpp`、`ament_cmake`、`colcon` 与 `ros2` CLI。
+- **Python 边界**：不写 `rclpy` / Python 节点教程；仅保留 Launch 配置（含 `launch.py` 常见写法）与 CLI 命令。
+- **概念页模板**：一句话理解 → 为什么需要 → 核心机制 → C++ / CLI 最小示例 → 常见误区 → 关系链接 → 官方原文。
+- **准确性**：所有官方文档链接均指向 `https://docs.ros.org/en/jazzy/...`，路径已与 Jazzy 文档源码树逐条核对。
+
+## 当前进度
+
+### M1（已验收）
+- [x] VitePress 脚手架、主题、暗色模式、本地搜索、导航与侧边栏
+- [x] 首页、架构总览、概念索引、知识拓扑图、官方索引、术语表、数据层
+- [x] 全部页面路由与占位页、交互验证
+
+### M2（本次完成，待确认）
+- [x] 架构设计 5 篇正文（分层软件栈、通信架构、执行模型、工程与构建架构、安全/可观测性/实时性）
+- [x] 核心概念 23 篇正文（C++/CLI 示例、核心机制、易错点、关系与官方链接）
+- [x] 学习路线（3 条路线 × 阶段 0–5，含练习与项目作业）
+- [x] C++ 开发速查卡（包结构、package.xml、CMakeLists、节点、QoS、服务、参数、组件、launch、命令与排障）
+- [x] 新增 `CommCompare`、`ExecPipeline`、`BuildFlow`、`LifecycleStates` 图示组件
+- [x] 清理占位页说明与 M1 阶段提示
+- [x] 验证：构建通过；全站 36 个路由 200 且无控制台错误；内部链接 0 死链；官方链接路径与 Jazzy 文档源码树核对 0 缺失；移动端无页面级横向溢出；桌面/移动、亮/暗色截图走查通过
+
+### M3（已完成）
+- [x] 部署配置示例：GitHub Pages workflow（`.github/workflows/deploy.yml`）、Nginx 配置（`deploy/nginx.conf`）、Docker 多阶段构建（`deploy/Dockerfile`）、部署指南（`deploy/README.md`）
+- [x] `BASE_PATH` 子路径构建支持：已验证 `/ros2-jazzy/` 子路径部署下首页、导航、知识图谱跳转与侧边栏均正常
+- [x] 最终验收：`npm run build` 通过；全站 36 个路由 200；内部链接 0 死链；移动端 36 个路由均无页面级横向溢出；知识拓扑交互与本地搜索复测通过
+- [x] 交付文档与 PLAN 记录更新完成
+
+## 部署
+
+站点为纯静态产物（`docs/.vitepress/dist`），支持三种部署方式，详见 [`deploy/README.md`](./deploy/README.md)：
+
+```bash
+# 1) 本地构建与预览
+npm ci && npm run build && npm run preview
+
+# 2) 子路径构建（如 GitHub Pages 项目仓库）
+BASE_PATH=/ros2-jazzy/ npm run build
+
+# 3) Docker + Nginx
+docker build -f deploy/Dockerfile -t ros2-jazzy-handbook .
+docker run --rm -p 8080:80 ros2-jazzy-handbook
+```
+
+- **GitHub Pages**：推送到 `main` 后由 `.github/workflows/deploy.yml` 自动构建部署；首次需在仓库 Settings → Pages 将 Source 设为 GitHub Actions。
+- **Nginx**：将 `docs/.vitepress/dist` 部署到 `/usr/share/nginx/html`，使用 `deploy/nginx.conf`（已处理 clean URLs 的 `try_files`、缓存、gzip 与基础安全响应头）。
+
+## 说明
+
+本站为原创中文学习整理，不是 ROS 2 官方翻译；ROS 2 文档版权归 Open Robotics / ROS 2 Project Contributors 所有。发现事实偏差时，请以每个页面底部链接的官方 Jazzy 文档为准。

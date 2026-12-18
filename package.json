@@ -1,0 +1,16 @@
+{
+  "name": "ros2-jazzy-handbook",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ROS 2 Jazzy 中文学习手册：架构设计、核心概念与知识拓扑索引",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.48"
+  }
+}
