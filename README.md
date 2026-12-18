@@ -114,7 +114,7 @@ docker build -f deploy/Dockerfile -t ros2-jazzy-handbook .
 docker run --rm -p 8080:80 ros2-jazzy-handbook
 ```
 
-- **GitHub Pages**：推送到 `main` 后由 `.github/workflows/deploy.yml` 自动构建部署；首次需在仓库 Settings → Pages 将 Source 设为 GitHub Actions。
+- **GitHub Pages**：推送 `v*` 版本标签后由 `.github/workflows/deploy.yml` 自动构建部署；首次需在仓库 Settings → Pages 将 Source 设为 GitHub Actions。
 - **Nginx**：将 `docs/.vitepress/dist` 部署到 `/usr/share/nginx/html`，使用 `deploy/nginx.conf`（已处理 clean URLs 的 `try_files`、缓存、gzip 与基础安全响应头）。
 
 ## 说明

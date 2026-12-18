@@ -30,13 +30,13 @@ BASE_PATH=/ros2-jazzy/ npm run build
 
 ## 2. GitHub Pages
 
-仓库已包含 `.github/workflows/deploy.yml`，推送到 `main` 分支（或在 Actions 页面手动触发 `workflow_dispatch`）即可自动构建并部署。
+仓库已包含 `.github/workflows/deploy.yml`，推送 `v*` 版本标签（例如 `git tag v1.0.0 && git push origin v1.0.0`）后自动构建并部署；普通分支推送不会触发部署。也可在 Actions 页面手动触发 `workflow_dispatch`。
 
 ### 首次配置
 
 1. 将本工程推送到 GitHub 仓库。
 2. 打开仓库 **Settings → Pages → Build and deployment**，把 **Source** 设为 **GitHub Actions**。
-3. 推送到 `main`，等待 `Deploy to GitHub Pages` workflow 完成，访问输出的 Pages 地址。
+3. 推送版本标签（例如 `v1.0.0`），等待 `Deploy to GitHub Pages` workflow 完成，访问输出的 Pages 地址。
 
 ### base 路径规则
 
@@ -119,4 +119,4 @@ docker run --rm -p 8080:80 ros2-jazzy-handbook
 
 - 本站无后端与数据库，更新即重新构建并替换静态产物。
 - GitHub Pages 可在 Actions 中重新运行历史 workflow；Nginx 部署可保留上一版 `dist` 目录快速回滚。
-- 内容更新流程：修改 `docs/` → `npm run build` 本地验证 → 提交推送触发部署。
+- 内容更新流程：修改 `docs/` → `npm run build` 本地验证 → 提交推送到 `main` → 打版本标签并推送标签触发部署（`git tag v1.0.1 && git push origin v1.0.1`）。
