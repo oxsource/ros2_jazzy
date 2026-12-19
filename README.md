@@ -2,6 +2,8 @@
 
 面向 **C++ 开发者** 的 ROS 2 Jazzy 中文学习站点：不从逐段翻译出发，而是把官方文档中散落的架构、概念与工具重新组织成“**架构设计 → 核心概念 → 知识目录拓扑索引**”三大部分。
 
+**在线站点**：<https://oxsource.github.io/ros2_jazzy/>
+
 - 目标入口：[ROS 2 Jazzy Documentation](https://docs.ros.org/en/jazzy/index.html)
 - 事实来源：`ros2/ros2_documentation` 仓库 `jazzy` 分支
 - 技术栈：VitePress 1.6 + Vue 3 + 手写 SVG/CSS 图示，无后端，构建产物为纯静态站点
