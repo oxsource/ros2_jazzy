@@ -1,6 +1,6 @@
 ---
 title: RMW 与 DDS
-description: DDS/RTPS 提供发现、序列化、传输与 QoS；rmw 隔离 ROS 2 与中间件实现，支持 Fast DDS、Cyclone DDS、Connext 与 GurumDDS。
+description: DDS/RTPS 提供发现、序列化、传输与 QoS；rmw 隔离 ROS 2 与中间件实现，支持 Fast DDS、Cyclone DDS、Connext 与 GurumDDS，并可配置 XML profiles 与 DDS 调优。
 ---
 
 # RMW 与 DDS
@@ -84,6 +84,61 @@ ros2 doctor --report
 
 RMW 实现允许通过厂商配置调整 DDS 行为（如线程池、缓冲区、发现范围、共享内存传输）。这些配置通常是中间件特定的（例如 Fast DDS 的 XML profiles，Cyclone DDS 的 XML 配置）。调优前先确认瓶颈与目标，配置注入方式与可调参数见对应厂商文档与官方 DDS tuning 指南。
 
+### Fast DDS XML profiles（以默认 RMW 为例）
+
+ROS 2 的 QoS API 只暴露标准 QoS 策略；Fast DDS 还提供了通过 XML profiles 解锁的厂商扩展配置。其基本规则（官方 Fast DDS Configuration 教程）：
+
+- XML 根元素使用 `<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">`；
+- 可定义 publisher / subscriber 配置 profile：`is_default_profile="true"` 作为默认回退；`profile_name` 与 ROS 2 话题名相同（如 `/sync_topic`）时自动应用到对应话题；
+- 服务/客户端可分别用名为 `service` / `client` 的 profile 统一配置其内部发布者/订阅者；
+- 通过环境变量指定 profile 文件：
+
+```bash
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+export RMW_FASTRTPS_USE_QOS_FROM_XML=1
+export FASTRTPS_DEFAULT_PROFILES_FILE=/absolute/path/to/profiles.xml
+```
+
+一个话题级 profile 示例（同步发布模式与内存策略）：
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <publisher profile_name="default_publisher" is_default_profile="true">
+    <historyMemoryPolicy>DYNAMIC</historyMemoryPolicy>
+  </publisher>
+  <subscriber profile_name="default_subscriber" is_default_profile="true">
+    <historyMemoryPolicy>DYNAMIC</historyMemoryPolicy>
+  </subscriber>
+  <publisher profile_name="/sync_topic">
+    <historyMemoryPolicy>DYNAMIC</historyMemoryPolicy>
+    <qos>
+      <publishMode><kind>SYNCHRONOUS</kind></publishMode>
+    </qos>
+  </publisher>
+</profiles>
+```
+
+关键注意点：
+
+- `publishMode` 与 `historyMemoryPolicy` 默认在 `rmw_fastrtps` 中被设为 `ASYNCHRONOUS` / `PREALLOCATED_WITH_REALLOC`，**XML 中的值会被忽略**；必须同时设置 `RMW_FASTRTPS_USE_QOS_FROM_XML=1` 才会采用 XML 值；
+- 打开该变量后，如果 XML 中没有为每个 profile 明确设置这些策略，Fast DDS 默认的 `PREALLOCATED` 可能不适用于 ROS 2 话题数据类型，示例中因此显式写入 `<historyMemoryPolicy>DYNAMIC</historyMemoryPolicy>`；
+- 优先级：ROS 2 代码中设置的 QoS（`rmw_qos_profile_t`）始终优先；只有保持 `*_SYSTEM_DEFAULT` 的策略才会采用 XML 值；
+- 同一 XML 还可配置**最大匹配订阅者数量**、**partitions（同一 Domain 与话题内的进一步逻辑隔离）**以及服务/客户端的发布模式等。Partitions 下发布者与订阅者至少要属于一个共同 partition 才能通信。
+
+### DDS 调优（大消息与无线网络）
+
+官方 `DDS tuning` 指南给出的是**特定场景下的起点建议**（Linux），调优有资源代价，需结合消息大小、网络拓扑实测：
+
+| 场景 / 现象 | 官方建议 |
+| --- | --- |
+| 丢包网络（常见于 WiFi）发送大消息时连接长时间卡住（IP 分片重组占满内核缓冲，默认 30s 超时） | 优先使用 Best Effort QoS；或调整内核参数 `net.ipv4.ipfrag_time`（如 3 秒）与 `net.ipv4.ipfrag_high_thresh`（如 128 MB） |
+| 自定义消息包含大量非基本类型数组导致序列化/反序列化开销高、发布频率上不去 | 拆成多个基本类型数组，或打包成字节数组（参考 `PointCloud2` 的设计） |
+| Cyclone DDS 在可靠模式下发送大消息仍不稳定 | 增大 `net.core.rmem_max`，并在 Cyclone 配置中设置 `SocketReceiveBufferSize`（通过 `CYCLONEDDS_URI` 加载 XML） |
+| Connext 发送大消息不可靠 | 增大 `net.core.rmem_max` 并使用官方推荐的 QoS profile / flow controller 配置 |
+
+> 这些调优来自官方 DDS tuning 页面，属于“遇到特定瓶颈时”的手段，不必作为默认配置；先确认瓶颈在网络、QoS 还是序列化。
+
 ## 常见误区
 
 ::: warning RMW 与 DDS 的高频坑
@@ -107,3 +162,4 @@ RMW 实现允许通过厂商配置调整 DDS 行为（如线程池、缓冲区�
 - [About Middleware Implementations](https://docs.ros.org/en/jazzy/Concepts/Advanced/About-Middleware-Implementations.html)
 - [Working with Multiple RMW Implementations](https://docs.ros.org/en/jazzy/How-To-Guides/Working-with-multiple-RMW-implementations.html)
 - [Fast DDS Configuration](https://docs.ros.org/en/jazzy/Tutorials/Advanced/FastDDS-Configuration.html)
+- [DDS tuning](https://docs.ros.org/en/jazzy/How-To-Guides/DDS-tuning.html)

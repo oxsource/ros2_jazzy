@@ -89,7 +89,8 @@ export default defineConfig({
             { text: 'rosbag2', link: '/concepts/tools/rosbag' },
             { text: 'tf2 坐标变换', link: '/concepts/tools/tf2' },
             { text: '日志系统', link: '/concepts/tools/logging' },
-            { text: '调试与可视化', link: '/concepts/tools/debugging' }
+            { text: '调试与可视化', link: '/concepts/tools/debugging' },
+            { text: 'RViz 可视化', link: '/concepts/tools/rviz' }
           ]
         },
         {
@@ -98,6 +99,7 @@ export default defineConfig({
           items: [
             { text: '功能包与工作空间', link: '/concepts/engineering/packages-workspace' },
             { text: '构建系统', link: '/concepts/engineering/build-system' },
+            { text: '插件 Pluginlib', link: '/concepts/engineering/pluginlib' },
             { text: '客户端库分层', link: '/concepts/engineering/client-libraries' },
             { text: 'RMW 与 DDS', link: '/concepts/engineering/rmw-dds' },
             { text: 'SROS2 安全', link: '/concepts/engineering/security' },

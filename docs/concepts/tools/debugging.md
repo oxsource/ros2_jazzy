@@ -64,18 +64,7 @@ ROS 2 内置了订阅端的 topic statistics：
 
 ### RViz2：三维空间数据可视化
 
-RViz2 是 ROS 2 生态中最常用的 3D 可视化工具（属于相关项目，而非 `ros2` 核心仓库），常用于：
-
-- 显示机器人模型（URDF）与 TF 坐标系；
-- 点云、激光扫描、图像、路径、代价地图、Marker 等；
-- 检查 `Fixed Frame`、时间同步与传感器外参是否正确。
-
-常见用法：
-
-```bash
-rviz2
-ros2 run rviz2 rviz2 -d my_config.rviz
-```
+RViz2 用于显示机器人模型（URDF）、TF 坐标系、点云、激光、图像、路径、位姿与 Marker 等空间数据。启动方式、Fixed Frame / Target Frame、常用 Display 与 C++ Marker 示例见独立页面：[RViz 可视化](/concepts/tools/rviz)。
 
 调试空间数据时，先把 `Fixed Frame` 设为正确的根坐标系（如 `map` 或 `odom`），确认 TF 树连通，再逐层添加 Display。
 
@@ -123,7 +112,7 @@ ros2 wtf                     # doctor 的别名
 ## 与周边概念的关系
 
 - **前置**：[ros2 CLI 工具链](/concepts/tools/cli) · [QoS](/concepts/runtime/qos)
-- **相关**：[日志系统](/concepts/tools/logging) · [rosbag2](/concepts/tools/rosbag) · [tf2 坐标变换](/concepts/tools/tf2)
+- **相关**：[日志系统](/concepts/tools/logging) · [rosbag2](/concepts/tools/rosbag) · [tf2 坐标变换](/concepts/tools/tf2) · [RViz 可视化](/concepts/tools/rviz)
 - **架构**：[安全、可观测性与实时性](/architecture/security-realtime)
 
 ## 官方文档

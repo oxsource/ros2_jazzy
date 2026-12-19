@@ -302,7 +302,7 @@ body {
 
   .vp-doc td code {
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 }
 

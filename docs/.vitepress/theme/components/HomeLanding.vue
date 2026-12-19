@@ -33,11 +33,11 @@ const modules: ModuleCard[] = [
     no: '02',
     title: '核心概念',
     en: 'Core Concepts',
-    desc: '23 个概念按“一句话 → 机制 → C++/CLI 示例 → 易错点”组织，拒绝零散翻译。',
+    desc: '25 个概念按“一句话 → 机制 → C++/CLI 示例 → 易错点”组织，拒绝零散翻译。',
     bullets: [
       '基础通信：节点、接口、话题、服务、动作、参数',
       '运行机制：发现、QoS、执行器、生命周期、Launch、组合',
-      '工具与工程：CLI、rosbag2、tf2、构建、RMW、安全、实时'
+      '工具与工程：CLI、rosbag2、tf2、RViz、构建、Pluginlib、RMW、安全、实时'
     ],
     link: '/concepts/',
     cta: '浏览核心概念',
@@ -208,11 +208,11 @@ const facts = [
               <span>篇架构设计</span>
             </div>
             <div class="stat">
-              <strong>23</strong>
+              <strong>25</strong>
               <span>个核心概念</span>
             </div>
             <div class="stat">
-              <strong>34</strong>
+              <strong>36</strong>
               <span>篇系统文档</span>
             </div>
           </div>

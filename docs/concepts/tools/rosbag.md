@@ -1,6 +1,6 @@
 ---
 title: rosbag2
-description: rosbag2 录制与回放话题及服务数据，用于复现现场问题与离线调试；理解命令、MCAP/SQLite3 存储、QoS 覆盖与时钟。
+description: rosbag2 录制与回放话题及服务数据，用于复现现场问题与离线调试；理解命令、MCAP/SQLite3 存储、QoS 覆盖、时钟与 C++ Writer/Reader API。
 ---
 
 # rosbag2
@@ -109,6 +109,121 @@ ros2 bag play my_bag --qos-profile-overrides-path qos_override.yaml
 2. 是否需要 `--qos-profile-overrides-path` 调整回放端的 Reliability / Durability；
 3. 回放时是否改变了话题名（可用重映射 `-m` / `--remap`）。
 
+### C++ API：在节点内录制与读取
+
+除 CLI 外，rosbag2 还提供 C++ API：可以在业务节点内直接录制，也可以读取 bag 做回放、转换或测试数据源。
+
+**在节点内录制（`rosbag2_cpp::Writer`）**
+
+关键做法：订阅回调直接接收 `rclcpp::SerializedMessage`，避免“反序列化再序列化”的开销，并用 `Writer::write()` 写入指定话题与时间戳。最小示例（基于官方教程）：
+
+```cpp
+#include <memory>
+#include <rclcpp/rclcpp.hpp>
+#include <std_msgs/msg/string.hpp>
+#include <rosbag2_cpp/writer.hpp>
+
+class SimpleBagRecorder : public rclcpp::Node
+{
+public:
+  SimpleBagRecorder() : Node("simple_bag_recorder")
+  {
+    writer_ = std::make_unique<rosbag2_cpp::Writer>();
+    writer_->open("my_bag");  // 默认生成 MCAP 格式
+
+    subscription_ = create_subscription<std_msgs::msg::String>(
+      "chatter", 10,
+      [this](std::shared_ptr<const rclcpp::SerializedMessage> msg) {
+        writer_->write(msg, "chatter", "std_msgs/msg/String", this->now());
+      });
+  }
+
+private:
+  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr subscription_;
+  std::unique_ptr<rosbag2_cpp::Writer> writer_;
+};
+
+int main(int argc, char ** argv)
+{
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared<SimpleBagRecorder>());
+  rclcpp::shutdown();
+  return 0;
+}
+```
+
+- `writer_->open("my_bag")` 使用默认存储选项（Jazzy 为 MCAP）与默认转换选项（不转换序列化格式）；目标目录已存在时需要先删除或换路径。
+- 时间戳由调用方提供：常用“接收时刻”`this->now()`，也可用数据自身的 header 时间。
+- 构建依赖：`rclcpp`、`rosbag2_cpp`、`std_msgs`，在 CMake 中 `ament_target_dependencies(... rclcpp rosbag2_cpp std_msgs)`。
+
+**读取 bag 并发布/转换（`rosbag2_transport::ReaderWriterFactory` + `rclcpp::Serialization`）**
+
+读取时可通过 `ReaderWriterFactory::make_reader(storage_options)` 创建 reader，循环 `has_next()` / `read_next()` 获取序列化消息，再用 `rclcpp::Serialization<T>` 反序列化并按需发布：
+
+```cpp
+#include <chrono>
+#include <memory>
+#include <string>
+#include "rclcpp/rclcpp.hpp"
+#include "rclcpp/serialization.hpp"
+#include "rosbag2_transport/reader_writer_factory.hpp"
+#include "std_msgs/msg/string.hpp"
+
+class BagPlayback : public rclcpp::Node
+{
+public:
+  explicit BagPlayback(const std::string & bag_path) : Node("bag_playback")
+  {
+    publisher_ = create_publisher<std_msgs::msg::String>("chatter", 10);
+
+    rosbag2_storage::StorageOptions storage_options;
+    storage_options.uri = bag_path;
+    reader_ = rosbag2_transport::ReaderWriterFactory::make_reader(storage_options);
+    reader_->open(storage_options);
+
+    timer_ = create_wall_timer(
+      std::chrono::milliseconds(100),
+      [this]() { publish_next(); });
+  }
+
+private:
+  void publish_next()
+  {
+    while (reader_->has_next()) {
+      auto msg = reader_->read_next();
+      if (msg->topic_name != "chatter") {
+        continue;
+      }
+      rclcpp::SerializedMessage serialized(*msg->serialized_data);
+      auto out = std::make_shared<std_msgs::msg::String>();
+      serialization_.deserialize_message(&serialized, out.get());
+      publisher_->publish(*out);
+      break;
+    }
+  }
+
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher_;
+  std::unique_ptr<rosbag2_cpp::Reader> reader_;
+  rclcpp::Serialization<std_msgs::msg::String> serialization_;
+  rclcpp::TimerBase::SharedPtr timer_;
+};
+
+int main(int argc, char ** argv)
+{
+  if (argc != 2) {
+    return 1;
+  }
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared<BagPlayback>(argv[1]));
+  rclcpp::shutdown();
+  return 0;
+}
+```
+
+- 读取流程：`StorageOptions.uri` 指定 bag → `make_reader()` → `open()` → `has_next()`/`read_next()`；`msg->topic_name` 与 `msg->serialized_data` 是核心元数据与负载。
+- 反序列化需要匹配消息类型；CMake 中依赖 `rclcpp` 与 `rosbag2_transport`（以及对应消息包）。
+- 若只是播放/检查整个 bag，直接用 `ros2 bag play`、`ros2 bag info` 更简单；需要自定义过滤、转话题或接入其他节点逻辑时再用 C++ API。
+
 ## 典型调试工作流
 
 ```text
@@ -141,5 +256,7 @@ ros2 bag play my_bag --qos-profile-overrides-path qos_override.yaml
 ## 官方文档
 
 - [Recording and Playing Back Data](https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.html)
+- [Recording a Bag from a Node (C++)](https://docs.ros.org/en/jazzy/Tutorials/Advanced/Recording-A-Bag-From-Your-Own-Node-CPP.html)
+- [Reading from a Bag File (C++)](https://docs.ros.org/en/jazzy/Tutorials/Advanced/Reading-From-A-Bag-File-CPP.html)
 - [Overriding QoS Policies for Recording and Playback](https://docs.ros.org/en/jazzy/How-To-Guides/Overriding-QoS-Policies-For-Recording-And-Playback.html)
 - [rosbag2 README (Jazzy)](https://github.com/ros2/rosbag2/tree/jazzy)

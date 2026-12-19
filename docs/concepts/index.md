@@ -1,12 +1,12 @@
 ---
 aside: false
 title: 核心概念
-description: 23 个 ROS 2 核心概念，面向 C++ 开发者按基础通信、运行机制、工具与数据、工程与进阶四组组织。
+description: 25 个 ROS 2 核心概念，面向 C++ 开发者按基础通信、运行机制、工具与数据、工程与进阶四组组织。
 ---
 
 # 核心概念总览
 
-<p class="lead">这里把 ROS 2 的核心概念拆成 23 个可独立查阅的页面，每个页面遵循同一套结构：<strong>一句话理解 → 为什么需要 → 核心机制 → C++ / CLI 最小示例 → 常见误区 → 关系链接 → 官方原文</strong>。示例统一面向 C++17 与 <code>rclcpp</code>，不展开 Python 节点开发。</p>
+<p class="lead">这里把 ROS 2 的核心概念拆成 25 个可独立查阅的页面，每个页面遵循同一套结构：<strong>一句话理解 → 为什么需要 → 核心机制 → C++ / CLI 最小示例 → 常见误区 → 关系链接 → 官方原文</strong>。示例统一面向 C++17 与 <code>rclcpp</code>，不展开 Python 节点开发。</p>
 
 <CommCompare />
 

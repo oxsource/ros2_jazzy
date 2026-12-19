@@ -1,6 +1,6 @@
 ---
 title: 组合与组件 Composition
-description: Component 是可运行时加载的节点共享库；Composition 把多个组件装进同一进程容器，降低开销并支持进程内零拷贝。
+description: Component 是可运行时加载的节点共享库；Composition 把多个组件装进同一进程容器，降低开销并支持进程内通信、零拷贝与 RMW loaned messages。
 ---
 
 # 组合与组件 Composition
@@ -153,6 +153,32 @@ pub_->publish(std::move(msg));
 - 零拷贝的收益在**大消息**（图像、点云）上最明显；小消息需要权衡实现复杂度。
 - 不是所有 QoS/中间件组合都支持零拷贝；可参考官方 Intra-Process Communication 与零拷贝相关 How-To 指南。
 
+### 5. RMW Loaned Messages（进阶）
+
+除了 `unique_ptr` 进程内零拷贝，RMW 还提供 **loaned messages**：由中间件分配并管理消息内存，发布者从中间件“借用”消息缓冲区，发布时把所有权交还给中间件，进一步减少内存分配与拷贝。官方支持情况（Jazzy 文档）：
+
+| RMW 实现 | Loaned Messages 支持 |
+| --- | --- |
+| `rmw_fastrtps`（默认 Fast DDS） | 支持 |
+| `rmw_connextdds` | 不支持 |
+| `rmw_cyclonedds` | 不支持 |
+
+C++ 用法（发布者一侧）：
+
+```cpp
+// 假设 pub_ 为 rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr
+auto loaned = pub_->borrow_loaned_message();
+loaned.get().data = 1.0;
+pub_->publish(std::move(loaned));  // 发布后 loaned 不再有效
+```
+
+要点：
+
+- 支持 loaned messages 的 RMW 默认在发布端尝试借用；不支持时自动退回到普通分配器，不会导致失败；
+- 对 `rmw_fastrtps`，可借用内存的通常是 **POD（Plain Old Data）类型**；非 POD 类型（如 `std_msgs/msg/String`）会退回到堆分配；
+- 可用 `export ROS_DISABLE_LOANED_MESSAGES=1` 禁用发布端借用，退回到普通发布行为；
+- 官方文档目前指出订阅端 loaned messages 默认被禁用（出于安全性）；需要显式设置 `ROS_DISABLE_LOANED_MESSAGES=0` 才启用，除非确认中间件与使用场景，否则优先使用上面的 `unique_ptr` 进程内通信方式。
+
 ## 常见误区
 
 ::: warning 组合与组件使用中的高频坑
@@ -167,7 +193,7 @@ pub_->publish(std::move(msg));
 ## 与周边概念的关系
 
 - **前置**：[节点 Node](/concepts/basics/nodes) · [执行器与回调组](/concepts/runtime/executors) · [Launch 启动系统](/concepts/runtime/launch)
-- **工程**：[构建系统](/concepts/engineering/build-system) · [客户端库分层](/concepts/engineering/client-libraries)
+- **工程**：[构建系统](/concepts/engineering/build-system) · [客户端库分层](/concepts/engineering/client-libraries) · [插件 Pluginlib](/concepts/engineering/pluginlib)
 - **架构**：[执行模型](/architecture/execution)
 
 ## 官方文档
@@ -176,3 +202,4 @@ pub_->publish(std::move(msg));
 - [Writing a Composable Node](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Writing-a-Composable-Node.html)
 - [Composition Tutorial](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Composition.html)
 - [Intra-Process Communication](https://docs.ros.org/en/jazzy/Tutorials/Demos/Intra-Process-Communication.html)
+- [Configure Zero Copy Loaned Messages](https://docs.ros.org/en/jazzy/How-To-Guides/Configure-ZeroCopy-loaned-messages.html)

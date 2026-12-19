@@ -33,17 +33,17 @@ docs/
 │   ├── execution.md             #    执行模型
 │   ├── engineering.md           #    工程与构建架构
 │   └── security-realtime.md     #    安全、可观测性与实时性
-├── concepts/                    # ② 核心概念（23 篇正文 + 总览）
+├── concepts/                    # ② 核心概念（25 篇正文 + 总览）
 │   ├── index.md                 #    概念总览 + 交互对比 + 可筛选索引
 │   ├── basics/                  #    基础通信 6 篇
 │   ├── runtime/                 #    运行机制 6 篇
-│   ├── tools/                   #    工具与数据 5 篇
-│   └── engineering/             #    工程与进阶 6 篇
+│   ├── tools/                   #    工具与数据 6 篇
+│   └── engineering/             #    工程与进阶 7 篇
 ├── topology/                    # ③ 知识目录拓扑索引（5 篇）
 │   ├── index.md                 #    交互式知识拓扑图 + 概念索引
 │   ├── roadmap.md               #    学习路线（三条路线 × 6 个阶段）
-│   ├── official-index.md        #    官方文档全景索引（73 条）
-│   ├── glossary.md              #    中英术语速查表（67 条）
+│   ├── official-index.md        #    官方文档全景索引（91 条）
+│   ├── glossary.md              #    中英术语速查表（72 条）
 │   └── cheatsheet.md            #    C++ 开发速查卡
 └── .vitepress/
     ├── config.mts               # 导航 / 侧边栏 / 本地搜索 / 构建配置
@@ -67,7 +67,7 @@ docs/
 | `ExecPipeline` | 中间件队列 → WaitSet → Executor → 回调组 → 回调 |
 | `BuildFlow` | src → colcon → install → source → run/launch |
 | `LifecycleStates` | 生命周期节点状态机 SVG |
-| `KnowledgeGraph` | 23 概念 / 44 边交互式知识拓扑（筛选、搜索、悬停、拖拽、平移、缩放、跳转） |
+| `KnowledgeGraph` | 25 概念 / 48 边交互式知识拓扑（筛选、搜索、悬停、拖拽、平移、缩放、跳转） |
 | `ConceptIndex` | 按分类/关键词筛选的概念索引 |
 | `GlossaryTable` | 中英术语搜索与字母分组 |
 | `OfficialIndex` | 官方文档映射表（搜索、优先级、阶段筛选） |
@@ -96,7 +96,7 @@ docs/
 
 ### M2（本次完成，待确认）
 - [x] 架构设计 5 篇正文（分层软件栈、通信架构、执行模型、工程与构建架构、安全/可观测性/实时性）
-- [x] 核心概念 23 篇正文（C++/CLI 示例、核心机制、易错点、关系与官方链接）
+- [x] 核心概念 23 篇正文（C++/CLI 示例、核心机制、易错点、关系与官方链接；后续补充 RViz、Pluginlib 等后共 25 篇）
 - [x] 学习路线（3 条路线 × 阶段 0–5，含练习与项目作业）
 - [x] C++ 开发速查卡（包结构、package.xml、CMakeLists、节点、QoS、服务、参数、组件、launch、命令与排障）
 - [x] 新增 `CommCompare`、`ExecPipeline`、`BuildFlow`、`LifecycleStates` 图示组件
@@ -109,6 +109,12 @@ docs/
 - [x] 最终验收：`npm run build` 通过；全站 36 个路由 200；内部链接 0 死链；移动端 36 个路由均无页面级横向溢出；知识拓扑交互与本地搜索复测通过
 - [x] 移动端体验专项修复：声明移动端友好要求，优化手机端字号、表格横向滚动、搜索框防缩放、知识图谱原生滑动/点按与缩放提示，并修正子路径部署下的 favicon 路径
 - [x] 交付文档与 PLAN 记录更新完成
+
+### 内容补充（2026-12-19）
+- [x] 新增 [RViz 可视化](./docs/concepts/tools/rviz.md) 概念页：RViz2 启动、Displays / Display Status、Fixed/Target Frame、Views、Tools 与 Time；常用 Display；`visualization_msgs/msg/Marker` 字段、类型、C++ 最小示例与常见误区；自定义 Display/Panel 官方入口
+- [x] 新增 [插件 Pluginlib](./docs/concepts/engineering/pluginlib.md) 概念页：抽象基类、`PLUGINLIB_EXPORT_CLASS`、插件声明 XML、CMake 导出与 `pluginlib::ClassLoader` 动态加载
+- [x] 补充 P1 进阶内容：Fast DDS XML profiles 与 DDS 调优（`rmw-dds`）、rosbag2 C++ Writer/Reader API（`rosbag`）、tf2 时间旅行 / `MessageFilter` / 四元数 / 调试工具（`tf2`）、进程内零拷贝与 RMW loaned messages（`composition`）、YAML launch / Substitutions / Event Handlers / 大型项目组织（`launch`）
+- [x] 知识拓扑、概念索引、侧边栏、学习路线、术语表与官方文档索引同步纳入 RViz 与 Pluginlib（25 概念 / 48 边 / 91 条官方映射 / 72 条术语）
 
 ## 部署
 

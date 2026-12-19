@@ -343,6 +343,11 @@ ros2 bag play run1 --rate 0.5
 ros2 doctor --report
 ros2 daemon stop
 ros2 lifecycle set /managed_talker configure
+ros2 run tf2_ros tf2_echo base_link laser
+ros2 run tf2_ros tf2_monitor base_link laser
+ros2 run tf2_tools view_frames
+ros2 plugin list
+ros2 run rviz2 rviz2                     # 打开 RViz2；-d my_config.rviz 加载配置
 ```
 
 环境变量速查：
@@ -354,6 +359,10 @@ export ROS_SECURITY_ENABLE=true
 export ROS_SECURITY_STRATEGY=Enforce
 export ROS_SECURITY_KEYSTORE=$PWD/demo_keystore
 ros2 run demo_nodes_cpp talker --ros-args --enclave /talker_listener/talker
+# Fast DDS XML profiles 与 loaned messages 开关
+export RMW_FASTRTPS_USE_QOS_FROM_XML=1
+export FASTRTPS_DEFAULT_PROFILES_FILE=$PWD/config/fastdds_profiles.xml
+export ROS_DISABLE_LOANED_MESSAGES=1     # 禁用 loaned messages 借用；设为 0 可开启订阅端借用
 ```
 
 ## 11. 排障顺序

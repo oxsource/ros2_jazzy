@@ -4,7 +4,7 @@
 > 评审结论（2026-12-18）：
 > - 技术栈：VitePress 1.6 + Vue 3
 > - Python 边界：省略 rclpy/Python 节点实现与教程；保留 Launch 配置与 CLI 命令，其余示例全部 C++/CLI
-> - 内容规模：完整版（架构 6 + 概念 23 + 拓扑 4）+ C++ 开发速查卡
+> - 内容规模：完整版（架构 6 + 概念 25 + 拓扑 4）+ C++ 开发速查卡（2026-12-19 补充 RViz、Pluginlib 与 P1 进阶内容）
 > - 交付节奏：按 M1 → M2 → M3 里程碑分批确认
 > - 附加内容：包含 C++ 开发速查卡与部署配置示例（GitHub Pages workflow + Nginx）
 >
@@ -378,3 +378,32 @@ M2 已获确认并进入 M3；M3 已完成，项目全部交付：
 - [x] 更新 `README.md`、`deploy/README.md` 与版本号至 `1.0.2`
 - [x] 已验证：推送 `v1.0.2` 标签后 `Build Site`（success）→ `Deploy to GitHub Pages`（`workflow_run` / `main`，success）自动完成，线上 favicon 与样式资源已更新
 
+
+---
+
+## 14. RViz 可视化内容补充（2026-12-19）
+
+按“不超出官方文档范围”原则，依据 ROS 2 Jazzy 官方 `Tutorials/Intermediate/RViz` 系列教程补充日常常用的 RViz 内容：
+
+- [x] 新增概念页 `docs/concepts/tools/rviz.md`：启动与界面（Displays、Display Status、Views、Time、Tools）、Fixed Frame 与 Target Frame、常用 Display 及数据来源、`visualization_msgs/msg/Marker` 字段/类型、C++ 最小发布示例与常见误区；自定义 Display/Panel 仅保留官方教程入口
+- [x] `docs/concepts/tools/debugging.md` 的 RViz2 小节改为摘要并链接到独立页面
+- [x] 知识拓扑新增 `rviz` 节点（`工具与数据` 分类，前置 `tf2` 与 `topic`）：现为 **24 概念 / 46 依赖边 / 4 分类 × 6 概念**，自动分层仍为 6 层
+- [x] 同步侧边栏、概念总览、首页计数（24 概念 / 35 篇系统文档）、学习路线阶段 4 与路线③作业
+- [x] 术语表新增 `Display`、`Fixed Frame`、`Marker`、`MarkerArray` 并将 `RViz2` 指向新页面（71 条）；官方文档索引补充 RViz User Guide、Marker 三个教程与自定义 Display/Panel（79 条）
+- [x] 验证：`npm run build` 通过（0 死链）；37 个路由全部生成；390px 移动端页面与知识图谱截图复核
+
+
+---
+
+## 15. P1 进阶内容补充（2026-12-19）
+
+按官方 Jazzy 文档范围完成 P1 各项学习内容，均补充到对应概念页/进阶小节：
+
+- [x] **Pluginlib**：新增 `docs/concepts/engineering/pluginlib.md`（基类、`PLUGINLIB_EXPORT_CLASS`、插件声明 XML、CMake 导出、`ClassLoader`、`ros2 plugin list` 与常见误区）；接入拓扑、侧边栏、概念索引与学习路线
+- [x] **Fast DDS 配置 / DDS 调优**：`docs/concepts/engineering/rmw-dds.md` 增加 XML profiles、环境变量、同步/异步发布、partitions 与 DDS tuning（WiFi IP 分片、序列化、Cyclone/Connext 缓冲）
+- [x] **rosbag2 C++ API**：`docs/concepts/tools/rosbag.md` 增加 `rosbag2_cpp::Writer` 节点内录制与 `ReaderWriterFactory` / `rclcpp::Serialization` 读取示例
+- [x] **tf2 进阶**：`docs/concepts/tools/tf2.md` 增加时间旅行与高级 `lookupTransform`、`tf2_ros::MessageFilter`、四元数基础与 `tf2_echo` / `tf2_monitor` / `view_frames` 调试流程
+- [x] **Composition 零拷贝**：`docs/concepts/runtime/composition.md` 增加 RMW loaned messages、`borrow_loaned_message()`、RMW 支持状态与 `ROS_DISABLE_LOANED_MESSAGES`
+- [x] **Launch 进阶**：`docs/concepts/runtime/launch.md` 增加 YAML launch 写法、Substitutions/条件判断、Event Handlers 与大型项目组织方式
+- [x] 同步计数：概念 **25**（6/6/6/7） / 依赖边 **48** / 6 层 / 官方索引 **91** 条 / 术语 **72** 条；侧边栏、概念总览、拓扑页、首页（25 概念 / 36 篇系统文档）与 README 已更新
+- [x] 验证：`npm run build` 通过（0 死链）；路由与移动端截图复核

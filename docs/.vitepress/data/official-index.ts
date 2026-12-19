@@ -483,7 +483,9 @@ export const officialIndex: OfficialEntry[] = [
     section: 'Tutorials / Client Libraries',
     title: 'Pluginlib',
     url: `${DOCS}/Tutorials/Beginner-Client-Libraries/Pluginlib.html`,
-    focus: 'C++ 插件动态加载机制，常用于控制器、传感器驱动等扩展点。',
+    focus: 'C++ 插件动态加载机制：抽象基类、PLUGINLIB_EXPORT_CLASS、插件声明 XML、ClassLoader。',
+    local: '/concepts/engineering/pluginlib',
+    localLabel: 'Pluginlib',
     priority: '选读',
     stage: '进阶'
   },
@@ -527,11 +529,74 @@ export const officialIndex: OfficialEntry[] = [
   },
   {
     section: 'Tutorials / Intermediate',
+    title: 'Using substitutions in launch files',
+    url: `${DOCS}/Tutorials/Intermediate/Launch/Using-Substitutions.html`,
+    focus: 'LaunchConfiguration、FindExecutable、条件判断与布尔 substitutions。',
+    local: '/concepts/runtime/launch',
+    priority: '选读',
+    stage: '核心'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'Using event handlers',
+    url: `${DOCS}/Tutorials/Intermediate/Launch/Using-Event-Handlers.html`,
+    focus: 'RegisterEventHandler 与 OnProcessStart / OnProcessExit / OnShutdown 等事件。',
+    local: '/concepts/runtime/launch',
+    priority: '选读',
+    stage: '进阶'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'Managing large projects',
+    url: `${DOCS}/Tutorials/Intermediate/Launch/Using-ROS2-Launch-For-Large-Projects.html`,
+    focus: '顶层 launch 拆分复用、include、命名空间、参数 YAML 与 RViz 配置编排。',
+    local: '/concepts/runtime/launch',
+    priority: '选读',
+    stage: '进阶'
+  },
+  {
+    section: 'Tutorials / Intermediate',
     title: 'tf2',
     url: `${DOCS}/Tutorials/Intermediate/Tf2/Tf2-Main.html`,
     focus: 'tf2 广播者/监听者、静态广播、时间旅行与排错。',
     local: '/concepts/tools/tf2',
     priority: '必读',
+    stage: '核心'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'Time travel with tf2 (C++)',
+    url: `${DOCS}/Tutorials/Intermediate/Tf2/Time-Travel-With-Tf2-Cpp.html`,
+    focus: 'lookupTransform 查询历史时刻变换与六参数高级 API。',
+    local: '/concepts/tools/tf2',
+    priority: '选读',
+    stage: '核心'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'Using stamped datatypes with tf2_ros::MessageFilter',
+    url: `${DOCS}/Tutorials/Intermediate/Tf2/Using-Stamped-Datatypes-With-Tf2-Ros-MessageFilter.html`,
+    focus: '用 MessageFilter 缓存带时间戳消息，等待目标 frame 变换就绪。',
+    local: '/concepts/tools/tf2',
+    priority: '选读',
+    stage: '进阶'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'Quaternion fundamentals',
+    url: `${DOCS}/Tutorials/Intermediate/Tf2/Quaternion-Fundamentals.html`,
+    focus: 'tf2::Quaternion 与 geometry_msgs 四元数转换、RPY、乘法与求逆。',
+    local: '/concepts/tools/tf2',
+    priority: '查阅',
+    stage: '核心'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'Debugging tf2 problems',
+    url: `${DOCS}/Tutorials/Intermediate/Tf2/Debugging-Tf2-Problems.html`,
+    focus: '使用 tf2_echo、tf2_monitor 与 view_frames 系统排查 TF 问题。',
+    local: '/concepts/tools/tf2',
+    priority: '选读',
     stage: '核心'
   },
   {
@@ -546,9 +611,71 @@ export const officialIndex: OfficialEntry[] = [
     section: 'Tutorials / Intermediate',
     title: 'RViz',
     url: `${DOCS}/Tutorials/Intermediate/RViz/RViz-Main.html`,
-    focus: 'RViz2 用户指南与自定义显示/面板。',
+    focus: 'RViz 教程总览：用户指南、Marker 发布与显示类型、自定义显示/面板。',
+    local: '/concepts/tools/rviz',
+    localLabel: 'RViz 可视化',
+    priority: '选读',
+    stage: '核心'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'RViz User Guide',
+    url: `${DOCS}/Tutorials/Intermediate/RViz/RViz-User-Guide/RViz-User-Guide.html`,
+    focus: 'RViz 界面、Displays、Display Status、Fixed/Target Frame、Views、Tools 与 Time 面板。',
+    local: '/concepts/tools/rviz',
+    localLabel: 'RViz 可视化',
+    priority: '选读',
+    stage: '核心'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'Marker: Sending Basic Shapes (C++)',
+    url: `${DOCS}/Tutorials/Intermediate/RViz/Marker-Sending-Basic-Shapes/Marker-Sending-Basic-Shapes.html`,
+    focus: '用 visualization_msgs/msg/Marker 发布方块、球、圆柱与箭头等基础形状。',
+    local: '/concepts/tools/rviz',
+    localLabel: 'RViz 可视化',
+    priority: '选读',
+    stage: '核心'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'Marker: Points and Lines (C++)',
+    url: `${DOCS}/Tutorials/Intermediate/RViz/Marker-Points-and-Lines/Marker-Points-and-Lines.html`,
+    focus: '使用 POINTS、LINE_STRIP、LINE_LIST 与 points 字段发布点与线。',
+    local: '/concepts/tools/rviz',
+    localLabel: 'RViz 可视化',
     priority: '查阅',
     stage: '核心'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'Marker: Display types',
+    url: `${DOCS}/Tutorials/Intermediate/RViz/Marker-Display-types/Marker-Display-types.html`,
+    focus: 'Marker 各类型（ARROW 到 TRIANGLE_LIST）的字段、scale、color 与 points 语义。',
+    local: '/concepts/tools/rviz',
+    localLabel: 'RViz 可视化',
+    priority: '查阅',
+    stage: '核心'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'Building a Custom RViz Display',
+    url: `${DOCS}/Tutorials/Intermediate/RViz/RViz-Custom-Display/RViz-Custom-Display.html`,
+    focus: '基于 rviz_common 为自定义消息编写 RViz Display 插件。',
+    local: '/concepts/tools/rviz',
+    localLabel: 'RViz 可视化',
+    priority: '查阅',
+    stage: '进阶'
+  },
+  {
+    section: 'Tutorials / Intermediate',
+    title: 'Building a Custom RViz Panel',
+    url: `${DOCS}/Tutorials/Intermediate/RViz/RViz-Custom-Panel/RViz-Custom-Panel.html`,
+    focus: '在 RViz 中创建 Qt Panel，订阅/发布话题并与用户交互。',
+    local: '/concepts/tools/rviz',
+    localLabel: 'RViz 可视化',
+    priority: '查阅',
+    stage: '进阶'
   },
   {
     section: 'Tutorials / Intermediate',
@@ -638,9 +765,27 @@ export const officialIndex: OfficialEntry[] = [
     section: 'Tutorials / Advanced',
     title: 'Fast DDS configuration',
     url: `${DOCS}/Tutorials/Advanced/FastDDS-Configuration.html`,
-    focus: 'Fast DDS XML 配置、profile 与 ROS 2 集成。',
+    focus: 'Fast DDS XML profiles、同步/异步发布、partitions 与 ROS 2 集成。',
     local: '/concepts/engineering/rmw-dds',
-    priority: '查阅',
+    priority: '选读',
+    stage: '进阶'
+  },
+  {
+    section: 'Tutorials / Advanced',
+    title: 'Recording a bag from a node (C++)',
+    url: `${DOCS}/Tutorials/Advanced/Recording-A-Bag-From-Your-Own-Node-CPP.html`,
+    focus: '在 C++ 节点中用 rosbag2_cpp::Writer 与 SerializedMessage 录制 bag。',
+    local: '/concepts/tools/rosbag',
+    priority: '选读',
+    stage: '进阶'
+  },
+  {
+    section: 'Tutorials / Advanced',
+    title: 'Reading from a bag file (C++)',
+    url: `${DOCS}/Tutorials/Advanced/Reading-From-A-Bag-File-CPP.html`,
+    focus: '用 ReaderWriterFactory 读取 bag、反序列化并发布消息。',
+    local: '/concepts/tools/rosbag',
+    priority: '选读',
     stage: '进阶'
   },
   {
@@ -649,6 +794,33 @@ export const officialIndex: OfficialEntry[] = [
     url: `${DOCS}/Tutorials/Advanced/ROS2-Tracing-Trace-and-Analyze.html`,
     focus: '基于 LTTng 的执行跟踪与性能分析（Linux）。',
     local: '/architecture/security-realtime',
+    priority: '查阅',
+    stage: '进阶'
+  },
+  {
+    section: 'How-To-Guides',
+    title: 'Using XML, YAML, and Python for ROS 2 Launch Files',
+    url: `${DOCS}/How-To-Guides/Launch-file-different-formats.html`,
+    focus: '同一任务的 XML / YAML / Python 三种 launch 写法与运行方式。',
+    local: '/concepts/runtime/launch',
+    priority: '选读',
+    stage: '核心'
+  },
+  {
+    section: 'How-To-Guides',
+    title: 'Configure Zero Copy Loaned Messages',
+    url: `${DOCS}/How-To-Guides/Configure-ZeroCopy-loaned-messages.html`,
+    focus: 'RMW 支持的 loaned messages、borrow_loaned_message 与禁用方式。',
+    local: '/concepts/runtime/composition',
+    priority: '查阅',
+    stage: '进阶'
+  },
+  {
+    section: 'How-To-Guides',
+    title: 'DDS tuning',
+    url: `${DOCS}/How-To-Guides/DDS-tuning.html`,
+    focus: 'WiFi 大消息 IP 分片、序列化开销、rmem_max 与各 DDS 调优建议。',
+    local: '/concepts/engineering/rmw-dds',
     priority: '查阅',
     stage: '进阶'
   },

@@ -109,6 +109,43 @@ ros2 launch my_pkg demo.launch.py use_sim_time:=true
 
 几乎所有 `ros2 launch` 命令都支持用 `name:=value` 形式覆盖已声明的 launch 参数；可用 `ros2 launch my_pkg demo.launch.py --show-args` 查看文件声明了哪些参数（不同写法中参数声明方式不同）。
 
+### YAML launch 写法
+
+Jazzy 的 launch 同时支持 XML、YAML 与 Python 三种格式，能力等价、按团队习惯选择。YAML 中节点、参数与重映射的写法：
+
+```yaml
+%YAML 1.2
+---
+launch:
+  - arg:
+      name: use_sim_time
+      default: "false"
+
+  - node:
+      pkg: demo_nodes_cpp
+      exec: talker
+      name: talker
+      namespace: robot1
+      param:
+        - name: use_sim_time
+          value: $(var use_sim_time)
+      remap:
+        - from: chatter
+          to: /robot1/chatter
+
+  - node:
+      pkg: demo_nodes_cpp
+      exec: listener
+      name: listener
+      namespace: robot1
+```
+
+```bash
+ros2 launch my_pkg demo.launch.yaml use_sim_time:=true
+```
+
+`$(var ...)`、`$(find-pkg-share ...)` 等是 **substitution**：在 launch 执行时求值，而不是写死在文件里。
+
 ### 参数 YAML
 
 复杂参数通常放在 YAML 文件中，由 launch 传给节点或全局加载：
@@ -126,6 +163,75 @@ parameters=["config/params.yaml"]
 ```
 
 或在 Python launch 里通过 `FindPackageShare` + `PathJoinSubstitution` 拼出安装后的包内路径；直接把工作空间源码路径写死通常只适合本地调试。
+
+### 参数替换（Substitutions）与条件
+
+Substitutions 是在 launch 执行时才求值的变量，用于获取 launch 参数、包路径、环境变量或执行条件判断：
+
+- XML / YAML：`$(var name)` 取 launch 参数、`$(find-pkg-share pkg)` 取包安装路径、`$(eval <python-expression>)` 求值、布尔组合 `$(and $(equals ...) ...)`；
+- Python：`LaunchConfiguration('name')`、`FindPackageShare('pkg')` + `PathJoinSubstitution([...])`、`IfCondition(PythonExpression([...]))` 等；
+- `if=` / `unless=` 条件可以控制任意 action 是否执行；`ros2 launch pkg file --show-args` 查看可用参数与默认值。
+
+```python
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch_ros.substitutions import FindPackageShare
+
+def generate_launch_description():
+    use_sim = LaunchConfiguration('use_sim_time')
+    return LaunchDescription([
+        DeclareLaunchArgument('use_sim_time', default_value='false'),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource([
+                PathJoinSubstitution([FindPackageShare('my_pkg'), 'launch', 'robot.launch.py'])
+            ]),
+            launch_arguments={'use_sim_time': use_sim}.items(),
+        ),
+    ])
+```
+
+### 事件处理（Event Handlers）
+
+launch 系统会监控子进程与动作的状态变化并发出事件。官方事件处理教程以 Python launch 展示 `RegisterEventHandler` 与以下事件：
+
+| 事件处理器 | 触发时机 |
+| --- | --- |
+| `OnProcessStart` | 指定进程开始启动 |
+| `OnProcessIO` | 子进程向 stdout/stderr 输出 |
+| `OnExecutionComplete` | 某个 action 执行完成 |
+| `OnProcessExit` | 进程退出 |
+| `OnShutdown` | launch 请求关闭 |
+
+典型用途：某个节点退出时自动关闭整个 launch；启动完成后调用服务或启动依赖节点；根据子进程输出记录日志。最小示例（动作需放入 `LaunchDescription([...])`）：
+
+```python
+from launch.actions import EmitEvent, LogInfo, RegisterEventHandler
+from launch.event_handlers import OnProcessExit
+from launch.events import Shutdown
+
+RegisterEventHandler(
+    OnProcessExit(
+        target_action=talker_node,
+        on_exit=[
+            LogInfo(msg='talker exited, shutting down launch'),
+            EmitEvent(event=Shutdown(reason='talker exited')),
+        ],
+    )
+)
+```
+
+### 大型项目组织方式
+
+官方《Managing large projects》建议：
+
+- **拆分可复用子 launch 文件**：按子系统（底盘、传感器、TF、RViz、仿真世界）拆成独立 launch，再在顶层 launch 中用 `include` 组合；切换真实/仿真机器人时只需替换某个子文件或参数；
+- **用命名空间隔离同类节点**：在节点或 `include` 上设置 namespace，或用 `PushROSNamespace`（Python）给整组节点统一加前缀，避免名称冲突；
+- **声明带默认值的 launch 参数**：顶层通过参数向子 launch 透传（如 `target_frame`、`use_sim_time`），命令行用 `name:=value` 覆盖；
+- **参数放 YAML 配置文件**：大项目大量参数放 `config/*.yaml`，按节点名/命名空间组织，必要时用通配符让多个同类节点共用参数；
+- **RViz 配置也由 launch 启动**：作为节点带 `-d` 参数启动 RViz2，避免手动加载视图；
+- **环境变量可用于命名空间**：launch 支持环境变量替换，便于区分不同主机/机器人实例。
 
 ## 用 CLI 检查 launch
 
@@ -165,4 +271,6 @@ Launch 文件必须安装到包的 `share/` 目录（C++ 包在 `CMakeLists.txt`
 - [About Launch](https://docs.ros.org/en/jazzy/Concepts/Basic/About-Launch.html)
 - [Launch Tutorials (Main)](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Launch/Launch-Main.html)
 - [Launch file different formats](https://docs.ros.org/en/jazzy/How-To-Guides/Launch-file-different-formats.html)
+- [Using substitutions in launch files](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Launch/Using-Substitutions.html)
+- [Using event handlers](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Launch/Using-Event-Handlers.html)
 - [Using ROS 2 Launch for Large Projects](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Launch/Using-ROS2-Launch-For-Large-Projects.html)

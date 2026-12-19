@@ -166,6 +166,16 @@ export const concepts: ConceptNode[] = [
     official: `${DOCS}/Concepts/Advanced/About-Build-System.html`
   },
   {
+    id: 'pluginlib',
+    label: '插件 Pluginlib',
+    en: 'Pluginlib',
+    category: 'engineering',
+    summary: '基于抽象基类与 ClassLoader 在运行时动态加载共享库插件；用 XML 声明并由 CMake 导出插件信息。',
+    to: '/concepts/engineering/pluginlib',
+    prereq: ['packages-workspace', 'build-system'],
+    official: `${DOCS}/Tutorials/Beginner-Client-Libraries/Pluginlib.html`
+  },
+  {
     id: 'qos',
     label: 'QoS',
     en: 'Quality of Service',
@@ -272,10 +282,20 @@ export const concepts: ConceptNode[] = [
     label: '调试与可视化',
     en: 'Debugging & RQt',
     category: 'tools',
-    summary: 'RQt 插件式调试、RViz2 可视化、topic statistics 与 ros2 doctor 等观测与诊断入口。',
+    summary: 'RQt 插件式调试、topic statistics 与 ros2 doctor 等观测与诊断入口。',
     to: '/concepts/tools/debugging',
     prereq: ['cli', 'qos'],
     official: `${DOCS}/Concepts/Intermediate/About-RQt.html`
+  },
+  {
+    id: 'rviz',
+    label: 'RViz 可视化',
+    en: 'RViz',
+    category: 'tools',
+    summary: '通过 Display 在三维场景中显示机器人模型、TF、点云与传感器数据；用 Marker 消息发布自定义可视化标记。',
+    to: '/concepts/tools/rviz',
+    prereq: ['tf2', 'topic'],
+    official: `${DOCS}/Tutorials/Intermediate/RViz/RViz-User-Guide/RViz-User-Guide.html`
   },
   {
     id: 'security',

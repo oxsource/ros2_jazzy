@@ -1,6 +1,6 @@
 ---
 title: tf2 坐标变换
-description: tf2 维护随时间变化的坐标系树，支持广播、监听与任意时刻的坐标变换查询；理解 frame、buffer、静态/动态变换与排错。
+description: tf2 维护随时间变化的坐标系树，支持广播、监听与任意时刻的坐标变换查询；理解 frame、buffer、静态/动态变换、MessageFilter 与四元数排错。
 ---
 
 # tf2 坐标变换
@@ -146,6 +146,134 @@ ros2 run tf2_ros static_transform_publisher --x 0.25 --y 0 --z 0.1 \
   --frame-id base_link --child-frame-id laser
 ```
 
+## 进阶用法
+
+### 时间戳与时间旅行
+
+`lookupTransform(target_frame, source_frame, time)` 的第三个参数是**查询时刻**：
+
+- `tf2::TimePointZero` / `tf2::TimePoint()` 表示“最新可用变换”；
+- 传入具体时间（如 `this->now() - rclcpp::Duration::from_seconds(5.0)`）可以查询历史时刻的变换，只要该时间仍在 Buffer 缓存窗口内；
+- 若需要把过去某个时刻的源 frame 与当前时刻的目标 frame 通过一个固定世界帧关联，可使用六参数高级 API：
+
+```cpp
+rclcpp::Time now = this->get_clock()->now();
+rclcpp::Time when = now - rclcpp::Duration(5, 0);
+try {
+  auto t = tf_buffer_->lookupTransform(
+    to_frame, now,      // 目标 frame 与目标时刻
+    from_frame, when,   // 源 frame 与源时刻
+    "world",            // 两个时刻之间保持不变的中间 frame
+    50ms);
+} catch (const tf2::TransformException & ex) {
+  // 超出缓存历史或 TF 尚未就绪
+}
+```
+
+时间旅行常见用途：让跟随者跟随“目标 5 秒前的位置”、对齐不同延迟的传感器数据。请求超出 Buffer 历史长度的时间会抛 `ExtrapolationException`；解决方式通常是增大 Buffer 缓存时长或修正时间源（`use_sim_time`）。
+
+### `tf2_ros::MessageFilter`：等待变换就绪再处理消息
+
+带时间戳的传感器/检测消息（如 `PointStamped`）到达时，对应的 TF 可能还没到。`tf2_ros::MessageFilter` 会先缓存订阅消息，等 `target_frame` 的变换可用后再调用回调，避免在回调里自己重试：
+
+```cpp
+#include <chrono>
+#include <memory>
+#include <string>
+
+#include "geometry_msgs/msg/point_stamped.hpp"
+#include "message_filters/subscriber.hpp"
+#include "rclcpp/rclcpp.hpp"
+#include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
+#include "tf2_ros/buffer.hpp"
+#include "tf2_ros/create_timer_ros.hpp"
+#include "tf2_ros/message_filter.hpp"
+#include "tf2_ros/transform_listener.hpp"
+
+class PoseDrawer : public rclcpp::Node
+{
+public:
+  PoseDrawer() : Node("pose_drawer")
+  {
+    target_frame_ = declare_parameter<std::string>("target_frame", "map");
+    buffer_ = std::make_shared<tf2_ros::Buffer>(get_clock());
+
+    // 在 waitForTransform 之前先设置 timer 接口，否则会抛 CreateTimerInterfaceException
+    auto timer_interface = std::make_shared<tf2_ros::CreateTimerROS>(
+      get_node_base_interface(), get_node_timers_interface());
+    buffer_->setCreateTimerInterface(timer_interface);
+    listener_ = std::make_shared<tf2_ros::TransformListener>(*buffer_);
+
+    point_sub_.subscribe(this, "/detected_point");
+    filter_ = std::make_shared<tf2_ros::MessageFilter<geometry_msgs::msg::PointStamped>>(
+      point_sub_, *buffer_, target_frame_, 100,
+      get_node_logging_interface(), get_node_clock_interface(),
+      std::chrono::duration<int>(1));
+    filter_->registerCallback(&PoseDrawer::on_point, this);
+  }
+
+private:
+  void on_point(const geometry_msgs::msg::PointStamped::SharedPtr in)
+  {
+    try {
+      geometry_msgs::msg::PointStamped out;
+      buffer_->transform(*in, out, target_frame_);
+      // 在 target_frame 下使用 out.point
+    } catch (const tf2::TransformException & ex) {
+      RCLCPP_WARN(get_logger(), "Transform failed: %s", ex.what());
+    }
+  }
+
+  std::string target_frame_;
+  std::shared_ptr<tf2_ros::Buffer> buffer_;
+  std::shared_ptr<tf2_ros::TransformListener> listener_;
+  message_filters::Subscriber<geometry_msgs::msg::PointStamped> point_sub_;
+  std::shared_ptr<tf2_ros::MessageFilter<geometry_msgs::msg::PointStamped>> filter_;
+};
+```
+
+要点：`MessageFilter` 模板参数是消息类型；构造参数关键是订阅对象、Buffer、目标 frame、队列长度以及日志/时钟接口；构建依赖需要 `tf2_ros`、`tf2_geometry_msgs`、`message_filters` 与消息包。
+
+### 四元数基础
+
+ROS 2 用四元数表示旋转：
+
+- 四元数分量为 `(x, y, z, w)`，单位四元数 `(0, 0, 0, 1)` 表示无旋转；`w` 在 ROS 2 消息中位于最后；
+- `tf2::Quaternion` 与 `geometry_msgs::msg::Quaternion` 之间用 `tf2_geometry_msgs` 转换：
+
+```cpp
+#include <tf2/LinearMath/Quaternion.h>
+#include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
+
+tf2::Quaternion q;
+q.setRPY(0.0, 0.0, 0.0);              // roll, pitch, yaw（弧度）
+q.normalize();                         // 数值误差导致模长不为 1 时归一化
+
+geometry_msgs::msg::Quaternion msg_q = tf2::toMsg(q);
+tf2::Quaternion q_from_msg;
+tf2::fromMsg(msg_q, q_from_msg);       // 也可用 tf2::convert(msg_q, q_from_msg)
+
+// 在已有姿态上叠加旋转：注意乘法顺序（左乘表示在世界/固定轴下叠加）
+tf2::Quaternion q_orig, q_rot, q_new;
+q_orig.setRPY(0.0, 0.0, 0.0);
+q_rot.setRPY(3.14159, 0.0, 0.0);
+q_new = q_rot * q_orig;
+q_new.normalize();
+```
+
+- RPY 使用**固定轴（static/fixed frame）**约定：依次绕原始固定 X/Y/Z 轴旋转，不是绕旋转后的轴；
+- 四元数求逆：对单位四元数，取 `x, y, z` 的相反数、保持 `w` 不变（不要全部取反）。
+
+### tf2 官方调试工具
+
+| 工具 | 用途 |
+| --- | --- |
+| `ros2 run tf2_ros tf2_echo <source_frame> <target_frame>` | 实时打印两个 frame 之间的变换；报错会直接指出 frame 不存在或外推问题 |
+| `ros2 run tf2_ros tf2_monitor <source_frame> <target_frame>` | 查看变换链延迟与发布频率 |
+| `ros2 run tf2_tools view_frames` | 生成坐标系树图（PDF）并保存 |
+
+典型调试顺序：先用 `tf2_echo` 确认 frame 是否存在 → 用 `view_frames` 检查 TF 树拓扑 → 用 `tf2_monitor` 量测延迟 → 再决定是改 frame 名、补广播者，还是调整查询时刻/超时。
+
 ## 常见排错
 
 ::: warning tf2 常见错误
@@ -168,3 +296,7 @@ ros2 run tf2_ros static_transform_publisher --x 0.25 --y 0 --z 0.1 \
 - [About tf2](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Tf2.html)
 - [tf2 Tutorials (Main)](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Tf2-Main.html)
 - [Introduction to tf2](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Introduction-To-Tf2.html)
+- [Time travel with tf2 (C++)](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Time-Travel-With-Tf2-Cpp.html)
+- [Using stamped datatypes with tf2_ros::MessageFilter](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Using-Stamped-Datatypes-With-Tf2-Ros-MessageFilter.html)
+- [Quaternion fundamentals](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Quaternion-Fundamentals.html)
+- [Debugging tf2 problems](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Debugging-Tf2-Problems.html)

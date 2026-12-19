@@ -73,10 +73,11 @@ ros2 topic list -t
 | --- | --- | --- |
 | 1 | [功能包与工作空间](/concepts/engineering/packages-workspace) | 从零创建工作空间与 `ament_cmake` 包，理解 `src/build/install/log` 与 overlay |
 | 2 | [构建系统](/concepts/engineering/build-system) | 写一份完整 `CMakeLists.txt`：可执行文件、库、接口、launch/config 安装、ament_lint |
-| 3 | [客户端库分层](/concepts/engineering/client-libraries) | 画出 `rclcpp → rcl → rmw → DDS` 调用链，解释 `rcl` 做了哪些与语言无关的事 |
-| 4 | [RMW 与 DDS](/concepts/engineering/rmw-dds) | 切换 `RMW_IMPLEMENTATION` 运行同一组节点，用 `ros2 doctor --report` 查看差异 |
-| 5 | [SROS2 安全](/concepts/engineering/security) | 创建 keystore 与两个 enclave，启用 `Enforce` 后运行 talker/listener |
-| 6 | [实时性与确定性](/concepts/engineering/realtime) | 检查自己的节点回调里是否有分配、日志、锁；设计一条隔离的实时回调路径 |
+| 3 | [插件 Pluginlib](/concepts/engineering/pluginlib) | 定义基类与两个实现插件，用 `PLUGINLIB_EXPORT_CLASS` 导出并通过 `ClassLoader` 加载 |
+| 4 | [客户端库分层](/concepts/engineering/client-libraries) | 画出 `rclcpp → rcl → rmw → DDS` 调用链，解释 `rcl` 做了哪些与语言无关的事 |
+| 5 | [RMW 与 DDS](/concepts/engineering/rmw-dds) | 切换 `RMW_IMPLEMENTATION` 运行同一组节点，用 `ros2 doctor --report` 查看差异 |
+| 6 | [SROS2 安全](/concepts/engineering/security) | 创建 keystore 与两个 enclave，启用 `Enforce` 后运行 talker/listener |
+| 7 | [实时性与确定性](/concepts/engineering/realtime) | 检查自己的节点回调里是否有分配、日志、锁；设计一条隔离的实时回调路径 |
 
 **过关标准**：能解释 `ros2 run my_pkg my_node` 背后从源码到可执行文件的完整路径；能评估更换 DDS 厂商的影响。
 
@@ -90,7 +91,8 @@ ros2 topic list -t
 | 2 | [日志系统](/concepts/tools/logging) | 用 `--log-level node:=DEBUG`、`_THROTTLE`、`_ONCE` 控制输出并观察 `/rosout` |
 | 3 | [rosbag2](/concepts/tools/rosbag) | 录制 talker 话题并回放；尝试 `--rate 0.5`、`--loop` 与 QoS 覆盖文件 |
 | 4 | [tf2 坐标变换](/concepts/tools/tf2) | 写一个动态广播者与监听者，用 `lookupTransform` 查询变换；故意写错 frame 观察异常 |
-| 5 | [调试与可视化](/concepts/tools/debugging) | 用 `rqt_graph` 看计算图、用 `rqt_console` 过滤日志、开启 topic statistics 观察统计值 |
+| 5 | [RViz 可视化](/concepts/tools/rviz) | 启动 RViz 设置 Fixed Frame 与 TF/Marker Display；编写一个每秒发布 CUBE Marker 的节点并观察显示 |
+| 6 | [调试与可视化](/concepts/tools/debugging) | 用 `rqt_graph` 看计算图、用 `rqt_console` 过滤日志、开启 topic statistics 观察统计值 |
 
 **过关标准**：能把一次复现步骤写成“录包 → 回放 → 对比 → 修复验证”的闭环记录。
 
@@ -105,6 +107,7 @@ ros2 topic list -t
 - [ ] 一个长任务动作服务端与客户端（支持反馈与取消）
 - [ ] 参数：频率、速度上限等可通过 YAML 配置并做 set 校验
 - [ ] 一个自定义节点改写为 Component，可被 `component_container` 加载
+- [ ] 写一个插件基类与实现，导出插件声明并用 `ClassLoader` 动态加载
 - [ ] launch 文件一键启动全部节点，带命名空间与参数文件
 - [ ] README 说明构建、运行与验证命令
 
@@ -123,6 +126,7 @@ ros2 topic list -t
 
 - [ ] 用 `rosbag2` 录制一段包含多个传感器话题的数据包
 - [ ] 回放并用 `tf2` 做一次跨坐标系数据变换
+- [ ] 用 RViz2 查看 TF 树与 Marker 可视化，并用 C++ 发布自定义 Marker 调试数据
 - [ ] 开启 topic statistics，记录消息年龄与周期的均值/最大值
 - [ ] 用日志 `_THROTTLE`/级别控制降低热点路径开销
 - [ ] 用 RQt/`ros2 topic hz` 对比优化前后指标，写一份简短的性能分析
