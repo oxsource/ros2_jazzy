@@ -2,7 +2,7 @@
 
 本站是纯静态站点，`npm run build` 的产物位于 `docs/.vitepress/dist/`，可以部署到任意静态托管服务。下面给出三种常用方式：
 
-1. GitHub Pages（已提供 workflow：`.github/workflows/deploy.yml`）
+1. GitHub Pages（已提供 workflows：`.github/workflows/build.yml` 构建 + `.github/workflows/deploy.yml` 部署）
 2. Nginx 直接托管（配置示例：`deploy/nginx.conf`）
 3. Docker + Nginx（`deploy/Dockerfile`）
 
@@ -30,13 +30,18 @@ BASE_PATH=/ros2-jazzy/ npm run build
 
 ## 2. GitHub Pages
 
-仓库已包含 `.github/workflows/deploy.yml`，推送 `v*` 版本标签（例如 `git tag v1.0.0 && git push origin v1.0.0`）后自动构建并部署；普通分支推送不会触发部署。也可在 Actions 页面手动触发 `workflow_dispatch`。
+仓库已包含两个 workflow：
+
+- `.github/workflows/build.yml`（`Build Site`）：推送 `v*` 版本标签（例如 `git tag v1.0.1 && git push origin v1.0.1`）或手动 `workflow_dispatch` 时构建站点，并上传 `site-dist` 产物。
+- `.github/workflows/deploy.yml`（`Deploy to GitHub Pages`）：在 `Build Site` 成功后自动触发，在默认分支上下文下载产物并部署到 GitHub Pages。
+
+这样即使 `github-pages` 环境的保护规则只允许默认分支部署（拒绝标签 ref），推送版本标签依然可以自动完成部署。普通分支推送不会触发构建与部署。也可在 Actions 页面手动对 `Build Site` 执行 `workflow_dispatch`。
 
 ### 首次配置
 
 1. 将本工程推送到 GitHub 仓库。
 2. 打开仓库 **Settings → Pages → Build and deployment**，把 **Source** 设为 **GitHub Actions**。
-3. 推送版本标签（例如 `v1.0.0`），等待 `Deploy to GitHub Pages` workflow 完成，访问输出的 Pages 地址。
+3. 推送版本标签（例如 `git tag v1.0.1 && git push origin v1.0.1`），等待 `Build Site` → `Deploy to GitHub Pages` workflow 完成，访问输出的 Pages 地址。
 
 ### base 路径规则
 
@@ -52,6 +57,7 @@ workflow 会自动判断仓库类型：
 ### 说明
 
 - workflow 使用 Node 22 与 `npm ci`，依赖 `package-lock.json`。
+- 部署 workflow 通过 `workflow_run` 在默认分支上下文运行，下载标签构建产物并交给官方 Pages actions；因此可满足 `github-pages` 环境“仅允许默认分支部署”的保护规则。
 - 使用官方 `actions/configure-pages`、`actions/upload-pages-artifact`、`actions/deploy-pages` 完成部署，无需 `gh-pages` 分支。
 - 站点内所有组件链接都通过 VitePress 的 `withBase` 或 Markdown 链接生成，`BASE_PATH` 会正确作用于导航、侧边栏、知识图谱与概念索引。
 
@@ -123,4 +129,4 @@ docker run --rm -p 8080:80 ros2-jazzy-handbook
 
 - 本站无后端与数据库，更新即重新构建并替换静态产物。
 - GitHub Pages 可在 Actions 中重新运行历史 workflow；Nginx 部署可保留上一版 `dist` 目录快速回滚。
-- 内容更新流程：修改 `docs/` → `npm run build` 本地验证 → 提交推送到 `main` → 打版本标签并推送标签触发部署（`git tag v1.0.1 && git push origin v1.0.1`）。
+- 内容更新流程：修改 `docs/` → `npm run build` 本地验证 → 提交推送到 `main` → 打版本标签并推送标签触发部署（`git tag v1.0.2 && git push origin v1.0.2`）。

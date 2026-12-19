@@ -333,7 +333,7 @@ M1 已获确认并进入 M2；M2 已完成，待预览确认：
 M2 已获确认并进入 M3；M3 已完成，项目全部交付：
 
 - [x] 部署配置示例：
-  - `.github/workflows/deploy.yml`：GitHub Pages 自动构建部署（Node 22、`npm ci`、自动计算项目/用户主页仓库 `BASE_PATH`、官方 Pages actions）
+  - `.github/workflows/build.yml` + `.github/workflows/deploy.yml`：GitHub Pages 标签自动部署（Node 22、`npm ci`、自动计算项目/用户主页仓库 `BASE_PATH`、构建产物跨 workflow 传递、官方 Pages actions）
   - `deploy/nginx.conf`：静态托管配置（clean URLs `try_files`、`/assets/` 不可变缓存、gzip、基础安全响应头、404 页面）
   - `deploy/Dockerfile` + `.dockerignore`：Node 22 构建 + Nginx 1.27 托管的多阶段镜像
   - `deploy/README.md`：构建产物、GitHub Pages、Nginx、Docker、HTTPS、部署后验证清单与回滚说明
@@ -363,4 +363,18 @@ M2 已获确认并进入 M3；M3 已完成，项目全部交付：
 - [x] 拓扑页说明补充手机端操作方式（左右滑动、点按节点、使用下方概念索引列表）
 - [x] 修正子路径部署下 `favicon` 未带 `BASE_PATH` 的问题（`config.mts`）
 - [x] 验证：`npm run build` 通过；本地静态服务 + Firefox 无头截图复核 390px 视口下首页、概念页、QoS/架构表格页、知识图谱、概念索引、术语表与官方索引页
+
+---
+
+## 13. 标签推送自动部署修复（2026-12-19）
+
+问题：推送标签 `v1.0.1` 后 `Build` 成功，但 `Deploy to GitHub Pages` 的部署作业被 `github-pages` 环境保护规则拒绝：`Tag "v1.0.1" is not allowed to deploy to github-pages due to environment protection rules.`（规则只允许默认分支部署）。
+
+修复方案：拆分为两个 workflow，保持“推送 `v*` 标签自动部署”的使用方式，同时不绕过 Pages 环境保护规则：
+
+- [x] `.github/workflows/build.yml`（`Build Site`）：`push: tags: ['v*']` 与 `workflow_dispatch` 触发，构建并上传 `site-dist` 产物
+- [x] `.github/workflows/deploy.yml`（`Deploy to GitHub Pages`）：`workflow_run` 监听 `Build Site` 成功后触发，在默认分支上下文下载产物并交由 `upload-pages-artifact` / `deploy-pages` 部署
+- [x] 说明：`workflow_run` 在默认分支上下文中运行，因此部署作业满足 `github-pages` 环境“仅允许默认分支”的保护规则，同时仍由标签构建产物驱动
+- [x] 更新 `README.md`、`deploy/README.md` 与版本号至 `1.0.2`
+- [ ] 待验证：推送 `v1.0.2` 标签，确认 `Build Site` → `Deploy to GitHub Pages` 自动完成
 

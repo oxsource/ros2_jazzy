@@ -102,7 +102,7 @@ docs/
 - [x] 验证：构建通过；全站 36 个路由 200 且无控制台错误；内部链接 0 死链；官方链接路径与 Jazzy 文档源码树核对 0 缺失；移动端无页面级横向溢出；桌面/移动、亮/暗色截图走查通过
 
 ### M3（已完成）
-- [x] 部署配置示例：GitHub Pages workflow（`.github/workflows/deploy.yml`）、Nginx 配置（`deploy/nginx.conf`）、Docker 多阶段构建（`deploy/Dockerfile`）、部署指南（`deploy/README.md`）
+- [x] 部署配置示例：GitHub Pages workflows（`.github/workflows/build.yml` 构建 + `.github/workflows/deploy.yml` 部署）、Nginx 配置（`deploy/nginx.conf`）、Docker 多阶段构建（`deploy/Dockerfile`）、部署指南（`deploy/README.md`）
 - [x] `BASE_PATH` 子路径构建支持：已验证 `/ros2-jazzy/` 子路径部署下首页、导航、知识图谱跳转与侧边栏均正常
 - [x] 最终验收：`npm run build` 通过；全站 36 个路由 200；内部链接 0 死链；移动端 36 个路由均无页面级横向溢出；知识拓扑交互与本地搜索复测通过
 - [x] 移动端体验专项修复：声明移动端友好要求，优化手机端字号、表格横向滚动、搜索框防缩放、知识图谱原生滑动/点按与缩放提示，并修正子路径部署下的 favicon 路径
@@ -124,7 +124,7 @@ docker build -f deploy/Dockerfile -t ros2-jazzy-handbook .
 docker run --rm -p 8080:80 ros2-jazzy-handbook
 ```
 
-- **GitHub Pages**：推送 `v*` 版本标签后由 `.github/workflows/deploy.yml` 自动构建部署；首次需在仓库 Settings → Pages 将 Source 设为 GitHub Actions。
+- **GitHub Pages**：推送 `v*` 版本标签后由 `.github/workflows/build.yml` 自动构建、`.github/workflows/deploy.yml` 自动部署；首次需在仓库 Settings → Pages 将 Source 设为 GitHub Actions。
 - **Nginx**：将 `docs/.vitepress/dist` 部署到 `/usr/share/nginx/html`，使用 `deploy/nginx.conf`（已处理 clean URLs 的 `try_files`、缓存、gzip 与基础安全响应头）。
 
 ## 说明
