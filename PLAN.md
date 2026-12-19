@@ -376,5 +376,5 @@ M2 已获确认并进入 M3；M3 已完成，项目全部交付：
 - [x] `.github/workflows/deploy.yml`（`Deploy to GitHub Pages`）：`workflow_run` 监听 `Build Site` 成功后触发，在默认分支上下文下载产物并交由 `upload-pages-artifact` / `deploy-pages` 部署
 - [x] 说明：`workflow_run` 在默认分支上下文中运行，因此部署作业满足 `github-pages` 环境“仅允许默认分支”的保护规则，同时仍由标签构建产物驱动
 - [x] 更新 `README.md`、`deploy/README.md` 与版本号至 `1.0.2`
-- [ ] 待验证：推送 `v1.0.2` 标签，确认 `Build Site` → `Deploy to GitHub Pages` 自动完成
+- [x] 已验证：推送 `v1.0.2` 标签后 `Build Site`（success）→ `Deploy to GitHub Pages`（`workflow_run` / `main`，success）自动完成，线上 favicon 与样式资源已更新
 
