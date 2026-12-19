@@ -379,6 +379,39 @@ const models: Model[] = [
     gap: 12px;
     padding: 14px;
   }
+
+  .cc-badge {
+    height: 22px;
+    font-size: 11px;
+  }
+
+  .cc-tag {
+    font-size: 11.5px;
+  }
+
+  .cc-text {
+    font-size: 11.5px;
+  }
+
+  .cc-caption {
+    font-size: 10px;
+  }
+
+  .cc-legend {
+    font-size: 10.5px;
+  }
+
+  .cc-desc {
+    font-size: 13.5px;
+  }
+
+  .cc-points li {
+    font-size: 12.5px;
+  }
+
+  .cc-link {
+    font-size: 12.5px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

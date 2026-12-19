@@ -210,17 +210,44 @@ const groups = computed<GlossaryGroup[]>(() => {
 }
 
 @media (max-width: 720px) {
+  .gl-search {
+    flex-basis: 100%;
+  }
+
+  .gl-search input {
+    height: 40px;
+    font-size: 16px;
+  }
+
   .gl-group {
     grid-template-columns: 1fr;
   }
 
   .gl-letter {
-    width: 36px;
+    width: 34px;
   }
 
   .gl-term {
     grid-template-columns: 1fr;
     gap: 6px;
+    padding: 11px 13px;
+  }
+
+  .gl-en {
+    font-size: 13.5px;
+  }
+
+  .gl-zh {
+    font-size: 12px;
+  }
+
+  .gl-def {
+    font-size: 12.5px;
+    line-height: 1.68;
+  }
+
+  .gl-link {
+    font-size: 12px;
   }
 }
 </style>

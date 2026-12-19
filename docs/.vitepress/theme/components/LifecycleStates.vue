@@ -81,6 +81,7 @@
   border-radius: 16px;
   background: var(--vp-c-bg-soft);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .ls-wrap svg {

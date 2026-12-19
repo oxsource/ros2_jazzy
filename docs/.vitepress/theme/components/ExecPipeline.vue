@@ -239,8 +239,47 @@ const stages: Stage[] = [
 }
 
 @media (max-width: 760px) {
+  .ep-stage {
+    padding: 13px;
+  }
+
+  .ep-no {
+    width: 26px;
+    height: 26px;
+    font-size: 10.5px;
+  }
+
+  .ep-stage-head strong {
+    font-size: 13.5px;
+  }
+
+  .ep-stage-head em {
+    font-size: 10.5px;
+  }
+
+  .ep-items li {
+    font-size: 12px;
+    line-height: 1.62;
+  }
+
+  .ep-note {
+    font-size: 11.5px;
+  }
+
   .ep-tips {
     grid-template-columns: 1fr;
+  }
+
+  .ep-tip-badge {
+    font-size: 10.5px;
+  }
+
+  .ep-tip p {
+    font-size: 12px;
+  }
+
+  .ep-tip code {
+    font-size: 11px;
   }
 }
 </style>

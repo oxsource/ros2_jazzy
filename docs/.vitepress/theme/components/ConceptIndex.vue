@@ -365,6 +365,38 @@ const groups = computed(() =>
 }
 
 @media (max-width: 720px) {
+  .ci-search {
+    flex-basis: 100%;
+  }
+
+  .ci-search input {
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .ci-chip {
+    height: 34px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .ci-group-en {
+    font-size: 11px;
+  }
+
+  .ci-group-head p {
+    font-size: 12.5px;
+  }
+
+  .ci-card-summary {
+    font-size: 12.5px;
+  }
+
+  .ci-prereq-label,
+  .ci-prereq-chip {
+    font-size: 10.5px;
+  }
+
   .ci-list {
     grid-template-columns: 1fr;
   }

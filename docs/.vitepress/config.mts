@@ -1,18 +1,20 @@
 import { defineConfig } from 'vitepress'
 
+const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/')
+
 export default defineConfig({
   lang: 'zh-CN',
   title: 'ROS 2 Jazzy 学习手册',
   description:
     '面向 C++ 开发者的 ROS 2 Jazzy 中文学习手册：架构设计、核心概念与知识拓扑索引。',
-  base: process.env.BASE_PATH || '/',
+  base,
   cleanUrls: true,
   appearance: true,
   lastUpdated: false,
   ignoreDeadLinks: false,
 
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
     ['meta', { name: 'theme-color', content: '#0b84f3' }],
     ['meta', { name: 'author', content: 'ROS 2 Jazzy 学习手册' }],
     [

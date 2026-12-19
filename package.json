@@ -1,6 +1,6 @@
 {
   "name": "ros2-jazzy-handbook",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "ROS 2 Jazzy 中文学习手册：架构设计、核心概念与知识拓扑索引",

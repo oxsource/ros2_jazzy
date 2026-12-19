@@ -1208,6 +1208,34 @@ const facts = [
     padding: 0 16px;
   }
 
+  .eyebrow {
+    font-size: 11.5px;
+  }
+
+  .hero h1 {
+    font-size: 26px;
+  }
+
+  .hero-lead {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+
+  .stat strong {
+    font-size: 20px;
+  }
+
+  .hero-actions .btn {
+    height: 44px;
+    font-size: 13.5px;
+  }
+
   .section {
     padding-top: 48px;
   }
@@ -1217,8 +1245,60 @@ const facts = [
     padding: 44px 0;
   }
 
+  .section-head h2 {
+    font-size: 21px;
+  }
+
+  .section-head p {
+    font-size: 13px;
+  }
+
+  .module-card h3 {
+    font-size: 18px;
+  }
+
+  .module-desc {
+    font-size: 12.5px;
+  }
+
+  .module-list li {
+    font-size: 12px;
+  }
+
+  .module-cta {
+    font-size: 12.5px;
+  }
+
+  .model-card h3 {
+    font-size: 15px;
+  }
+
+  .model-card p {
+    font-size: 12.5px;
+  }
+
   .path {
     grid-template-columns: 1fr;
+  }
+
+  .path-body h3 {
+    font-size: 14px;
+  }
+
+  .path-body p {
+    font-size: 11.5px;
+  }
+
+  .path-links a {
+    font-size: 11px;
+  }
+
+  .fact-copy h2 {
+    font-size: 20px;
+  }
+
+  .fact-copy p {
+    font-size: 13px;
   }
 
   .fact-list {

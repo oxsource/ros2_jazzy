@@ -203,8 +203,40 @@ const steps: Step[] = [
 }
 
 @media (max-width: 720px) {
+  .bf-step {
+    padding: 13px;
+  }
+
+  .bf-no {
+    width: 26px;
+    height: 24px;
+    font-size: 10.5px;
+  }
+
+  .bf-sub {
+    font-size: 11px;
+  }
+
+  .bf-title {
+    font-size: 12.5px;
+  }
+
+  .bf-step li {
+    font-size: 12px;
+    line-height: 1.62;
+  }
+
   .bf-commands {
     grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .bf-cmd-label {
+    font-size: 11px;
+  }
+
+  .bf-commands code {
+    font-size: 11px;
   }
 }
 </style>

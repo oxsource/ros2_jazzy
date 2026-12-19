@@ -381,13 +381,59 @@ const priorityClass = (p: Priority) => `is-${p}`
 }
 
 @media (max-width: 720px) {
+  .oi-search {
+    flex-basis: 100%;
+  }
+
+  .oi-search input {
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .oi-chip {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .oi-select {
+    height: 36px;
+    font-size: 16px;
+  }
+
   .oi-entry {
     flex-direction: column;
     align-items: flex-start;
+    gap: 8px;
+    padding: 12px 13px;
   }
 
   .oi-entry-side {
     text-align: left;
+  }
+
+  .oi-ext {
+    font-size: 13.5px;
+  }
+
+  .oi-badge,
+  .oi-stage {
+    font-size: 11px;
+  }
+
+  .oi-focus {
+    font-size: 12.5px;
+    line-height: 1.68;
+  }
+
+  .oi-local {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .oi-nolocal {
+    font-size: 11px;
   }
 }
 </style>

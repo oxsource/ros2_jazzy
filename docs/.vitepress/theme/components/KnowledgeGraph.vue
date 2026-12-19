@@ -173,8 +173,20 @@ let dragState: {
 
 let panState: { sx: number; sy: number; ox: number; oy: number } | null = null
 
+let touchTap: {
+  id: string
+  x: number
+  y: number
+  pointerId: number
+} | null = null
+
 function onNodePointerDown(e: PointerEvent, node: ConceptNode) {
-  if (e.pointerType === 'mouse' && e.button !== 0) return
+  if (e.pointerType !== 'mouse') {
+    touchTap = { id: node.id, x: e.clientX, y: e.clientY, pointerId: e.pointerId }
+    svgEl.value?.setPointerCapture(e.pointerId)
+    return
+  }
+  if (e.button !== 0) return
   e.preventDefault()
   e.stopPropagation()
   const p = clientToBase(e.clientX, e.clientY)
@@ -193,7 +205,8 @@ function onNodePointerDown(e: PointerEvent, node: ConceptNode) {
 }
 
 function onBgPointerDown(e: PointerEvent) {
-  if (e.pointerType === 'mouse' && e.button !== 0) return
+  if (e.pointerType !== 'mouse') return
+  if (e.button !== 0) return
   e.preventDefault()
   const view = clientToView(e.clientX, e.clientY)
   panState = { sx: view.x, sy: view.y, ox: pan.x, oy: pan.y }
@@ -201,6 +214,12 @@ function onBgPointerDown(e: PointerEvent) {
 }
 
 function onPointerMove(e: PointerEvent) {
+  if (touchTap && e.pointerId === touchTap.pointerId) {
+    if (Math.hypot(e.clientX - touchTap.x, e.clientY - touchTap.y) > 8) {
+      touchTap = null
+    }
+    return
+  }
   if (dragState) {
     const p = clientToBase(e.clientX, e.clientY)
     const dx = p.x - dragState.sx
@@ -219,6 +238,20 @@ function onPointerMove(e: PointerEvent) {
 }
 
 function endPointer(e: PointerEvent) {
+  if (touchTap && e.pointerId === touchTap.pointerId) {
+    const tap = touchTap
+    touchTap = null
+    if (e.type === 'pointercancel') {
+      hoverId.value = null
+    } else {
+      const node = conceptMap[tap.id]
+      if (node) go(node)
+    }
+    if (svgEl.value?.hasPointerCapture(e.pointerId)) {
+      svgEl.value.releasePointerCapture(e.pointerId)
+    }
+    return
+  }
   if (dragState) {
     const state = dragState
     dragState = null
@@ -231,7 +264,7 @@ function endPointer(e: PointerEvent) {
 }
 
 function onPointerLeave() {
-  if (!dragState && !panState) hoverId.value = null
+  if (!dragState && !panState && !touchTap) hoverId.value = null
 }
 </script>
 
@@ -286,11 +319,17 @@ function onPointerLeave() {
     <div class="kg-meta">
       <span>显示 <strong>{{ matchSet.size }}</strong> / {{ concepts.length }} 个概念</span>
       <span class="kg-meta-tip">
-        悬停查看关系 · 拖拽节点 · 拖动空白平移 · Ctrl/⌘ + 滚轮缩放 · 点击打开概念页
+        <span class="kg-tip-desktop">
+          悬停查看关系 · 拖拽节点 · 拖动空白平移 · Ctrl/⌘ + 滚轮缩放 · 点击打开概念页
+        </span>
+        <span class="kg-tip-mobile">
+          左右滑动查看完整图谱 · 点按节点打开概念页 · 可用上方按钮缩放
+        </span>
       </span>
     </div>
 
-    <div class="kg-canvas">
+    <div class="kg-canvas-wrap">
+      <div class="kg-canvas">
       <svg
         ref="svgEl"
         class="kg-svg"
@@ -388,6 +427,7 @@ function onPointerLeave() {
           </g>
         </g>
       </svg>
+      </div>
     </div>
 
     <div class="kg-detail" :style="{ '--cat-color': activeCategory.color }">
@@ -624,6 +664,29 @@ function onPointerLeave() {
   text-align: right;
 }
 
+.kg-tip-mobile {
+  display: none;
+}
+
+.kg-canvas-wrap {
+  position: relative;
+  border-radius: 14px;
+}
+
+.kg-canvas-wrap::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 26px;
+  border-radius: 0 13px 13px 0;
+  background: linear-gradient(to left, var(--vp-c-bg), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
 .kg-canvas {
   border-radius: 14px;
   border: 1px solid var(--vp-c-divider);
@@ -631,7 +694,7 @@ function onPointerLeave() {
     radial-gradient(circle at 1px 1px, var(--vp-c-divider) 1px, transparent 0) 0 0 / 22px 22px,
     var(--vp-c-bg);
   overflow: hidden;
-  touch-action: none;
+  touch-action: pan-x pan-y;
 }
 
 .kg-svg {
@@ -640,6 +703,7 @@ function onPointerLeave() {
   aspect-ratio: 1300 / 800;
   user-select: none;
   cursor: default;
+  touch-action: pan-x pan-y;
 }
 
 .kg-bg {
@@ -863,25 +927,103 @@ function onPointerLeave() {
     border-radius: 16px;
   }
 
+  .kg-toolbar {
+    gap: 8px;
+  }
+
+  .kg-search {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .kg-search input {
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .kg-chip {
+    height: 34px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
   .kg-tools {
+    width: 100%;
+    justify-content: space-between;
     margin-left: 0;
+  }
+
+  .kg-zoom {
+    height: 36px;
+  }
+
+  .kg-zoom button {
+    padding: 0 12px;
+    font-size: 15px;
+  }
+
+  .kg-zoom .kg-zoom-val {
+    min-width: 56px;
+    font-size: 11.5px;
+  }
+
+  .kg-reset {
+    height: 36px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+
+  .kg-meta {
+    padding-top: 2px;
+    font-size: 12px;
   }
 
   .kg-meta-tip {
     text-align: left;
   }
 
-  .kg-canvas {
-    overflow-x: auto;
+  .kg-tip-desktop {
+    display: none;
   }
 
+  .kg-tip-mobile {
+    display: inline;
+  }
+
+  .kg-canvas {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .kg-canvas-wrap::after {
+    opacity: 1;
+  }
+
+  /* 放大最小宽度，保证在手机上节点文字与点按区域可读 */
   .kg-svg {
-    min-width: 760px;
+    min-width: 940px;
   }
 
   .kg-detail {
     flex-direction: column;
     align-items: flex-start;
+    padding: 13px;
+  }
+
+  .kg-detail-head h3 {
+    font-size: 15px;
+  }
+
+  .kg-detail p {
+    font-size: 12.5px;
+  }
+
+  .kg-detail-link {
+    height: 38px;
+    padding: 0 15px;
+    font-size: 12.5px;
   }
 }
 </style>

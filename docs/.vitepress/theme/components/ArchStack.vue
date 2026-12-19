@@ -435,8 +435,69 @@ const rails = [
     grid-template-columns: 1fr;
   }
 
+  .arch-index {
+    font-size: 10.5px;
+  }
+
+  .arch-layer {
+    padding: 11px 12px;
+  }
+
+  .arch-layer-title {
+    font-size: 13.5px;
+  }
+
+  .arch-layer-en {
+    font-size: 10.5px;
+  }
+
+  .arch-layer-tech {
+    font-size: 11.5px;
+  }
+
+  .arch-rail-label {
+    font-size: 11px;
+  }
+
+  .arch-chip {
+    height: 22px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
   .arch-detail {
-    padding: 16px;
+    padding: 15px;
+  }
+
+  .arch-detail-badge {
+    height: 22px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .arch-detail h3 {
+    font-size: 18px;
+  }
+
+  .arch-detail-summary {
+    font-size: 13.5px;
+    line-height: 1.72;
+  }
+
+  .arch-points li {
+    font-size: 12.5px;
+  }
+
+  .arch-detail-tech span {
+    font-size: 10.5px;
+  }
+
+  .arch-detail-tech code {
+    font-size: 12px;
+  }
+
+  .arch-detail-hint {
+    font-size: 11px;
   }
 }
 </style>
